@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+JP:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0f);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#686c6c,#9b9f9f);--line:light-dark(#e2e4e4,#2a2b2e);--soft:light-dark(#f3f4f4,#18191b);--card:light-dark(#fff,#151618);--red:#e90039;--red2:light-dark(#ffe4eb,#3b0a17);--wide:"Archivo",system-ui,sans-serif;--jp:"Noto Sans JP",sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0f);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#686c6c,#9b9f9f);--line:light-dark(#e2e4e4,#2a2b2e);--soft:light-dark(#f3f4f4,#18191b);--card:light-dark(#fff,#151618);--red:#e90039;--late:light-dark(#ffe0e6,#4a0f1b);--soon:light-dark(#fff2bf,#3d3206);--amber:#d99a00;--ok:#1a9a55;--red2:light-dark(#ffe4eb,#3b0a17);--wide:"Archivo",system-ui,sans-serif;--jp:"Noto Sans JP",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--wide);overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -172,10 +172,25 @@ button{cursor:pointer}
 .tray p{font-size:12px;color:var(--mute);margin:0 0 12px}
 .tray .tl{display:flex;flex-direction:column;gap:8px;min-height:60px}
 .tray.over{outline:2px dashed var(--red);outline-offset:-2px}
-.chip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:7px;padding:5px 7px;font-size:12.5px;line-height:1.25;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.chip{display:flex;flex-direction:column;align-items:stretch;gap:0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:7px;padding:5px 7px;font-size:12.5px;line-height:1.25;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.cr{display:flex;align-items:center;gap:6px}
 .chip b{font-size:9.5px;font-weight:700;letter-spacing:.04em;color:var(--mute);flex:none}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip.done{opacity:.55}.chip.done span{text-decoration:line-through}
+.chip.done .cr{opacity:.55}.chip.done .cr span{text-decoration:line-through}
+.chip.late{background:var(--late);border-color:var(--red)}
+.chip.soon{background:var(--soon);border-color:var(--amber)}
+.al{font-size:10.5px;font-weight:700;margin-top:3px}.late .al{color:var(--red)}.soon .al{color:light-dark(#8a6100,#ffd34d)}
+.st{display:flex;gap:3px;margin-top:5px}
+.st button{flex:1;height:24px;border:1px solid var(--line);background:var(--card);border-radius:5px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--mute);padding:0 4px;font-size:12px;cursor:pointer}
+.st svg{width:12px;height:12px;flex:none}
+.st i{font-style:normal;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st button.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st button.cur[data-st=postado]{background:var(--ok);border-color:var(--ok);color:#fff}
+.st button:hover{border-color:var(--ink)}
+.rows .st button{height:36px}.rows .st i{display:inline}
+@media(max-width:520px){.rows .st i{display:none}.rows .st button.cur i{display:inline}.rows .st button.cur{flex:3.4}}
+.alerts{font-size:13px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}
+.alerts b{font-weight:700}.alerts .r{color:var(--red)}.alerts .y{color:light-dark(#8a6100,#ffd34d)}
 .tray .chip{padding:9px 9px;font-size:13.5px}
 .tray .chip span{white-space:normal}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
@@ -205,6 +220,7 @@ button{cursor:pointer}
     <h2 id="mTitle">—</h2>
     <button class="tbtn" id="mToday">Hoje</button>
     <span class="sp"></span>
+    <div class="alerts" id="alerts"></div>
     <div class="seg" id="vSeg"><button data-v="mes" aria-pressed="false">Mês</button><button data-v="lista" aria-pressed="false">Lista</button></div>
     <div class="seg" id="cSeg"><button data-v="Todos" aria-pressed="true">Todos</button><button data-v="Feed" aria-pressed="false">Feed</button><button data-v="Stories" aria-pressed="false">Stories</button></div>
   </div>
@@ -263,7 +279,7 @@ body.drag{user-select:none;-webkit-user-select:none;cursor:grabbing}
     </div>
     <div class="g2">
       <div><label for="fData">Data de postagem</label><input type="date" id="fData" data-f="data"></div>
-      <div><label for="fStatus">Produção</label><select class="f" id="fStatus" data-f="status"><option value="planejado">Planejado</option><option value="gravado">Gravado</option><option value="editado">Editado</option><option value="postado">Postado</option></select></div>
+      <div><label for="fStatus">Produção</label><select class="f" id="fStatus" data-f="status"><option value="planejado">Nada feito</option><option value="gravado">Gravado</option><option value="programado">Programado</option><option value="postado">Postado</option></select></div>
     </div>
     <label>Filtro</label><div class="crit" id="fCrit"></div>
     <label for="fInsp">Inspiração (links ou referência)</label><textarea id="fInsp" data-f="inspiracao" rows="2"></textarea><div class="links" id="fLinks"></div>
@@ -384,8 +400,21 @@ function renderBoard(){
   for(const [s,n,l] of [['guardada','#nG','#lG'],['descartada','#nD','#lD']]){const a=byStage(s);$(n).textContent=a.length;$(l).innerHTML=a.map(card).join('')||'<div class="empty">Nada aqui.</div>'}
   const t=$('[data-tab=calendario]');t.innerHTML='Calendário'+(byStage('aprovada').length?`<span class="n">${byStage('aprovada').length}</span>`:'');
 }
-function chip(it){
-  return `<div class="chip${it.status==='postado'?' done':''}" data-drag data-id="${esc(it.id)}" style="--c:${pc(it.pilar)}" title="${esc(it.titulo)}"><b>${it.canal==='Stories'?'ST':(AB[it.formato]||'FD')}</b><span>${esc(it.titulo||'Sem título')}</span></div>`;
+const IC={planejado:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/></svg>',gravado:'<svg viewBox="0 0 16 16"><rect x="1.5" y="4" width="9" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 7l4-2v6l-4-2z" fill="currentColor"/></svg>',programado:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5V8l2.5 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',postado:'<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const ST=[['planejado','Nada feito'],['gravado','Gravado'],['programado','Programado'],['postado','Postado']];
+const stOf=it=>it.status==='editado'?'gravado':(ST.some(x=>x[0]===it.status)?it.status:'planejado');
+const dd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+function alertOf(it){
+  if(!it.data||stOf(it)==='postado')return '';
+  const t=ymd(new Date());if(it.data<t)return 'late';
+  const n=Math.round((dd(it.data)-dd(t))/864e5);
+  return n<=2&&stOf(it)!=='programado'?'soon':'';
+}
+function chip(it,cal){
+  const al=cal?alertOf(it):'',cur=stOf(it);
+  const row=cal?`<div class="st">${ST.map(([v,l])=>`<button type="button" data-st="${v}" class="${v===cur?'cur':''}" title="${l}" aria-label="${l}" aria-pressed="${v===cur}">${IC[v]}<i>${l}</i></button>`).join('')}</div>`:'';
+  const msg=al==='late'?'<div class="al">Passou do dia e não foi postado</div>':al==='soon'?'<div class="al">Chegando o dia e ainda não programado</div>':'';
+  return `<div class="chip${cur==='postado'&&cal?' done':''}${al?' '+al:''}" data-drag data-id="${esc(it.id)}" style="--c:${pc(it.pilar)}" title="${esc(it.titulo)}"><div class="cr"><b>${it.canal==='Stories'?'ST':(AB[it.formato]||'FD')}</b><span>${esc(it.titulo||'Sem título')}</span></div>${msg}${row}</div>`;
 }
 function renderCal(){
   const y=S.month.getFullYear(),mo=S.month.getMonth(),view=S.view||(mq.matches?'lista':'mes');
@@ -402,14 +431,14 @@ function renderCal(){
     h='<div class="wk">'+['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<div class="h">${d}</div>`).join('');
     for(let i=0;i<wks*7;i++){
       const d=new Date(y,mo,1-off+i),k=ymd(d);
-      h+=`<div class="day${d.getMonth()!==mo?' out':''}${k===today?' tod':''}" data-drop="day:${k}"><span class="d">${d.getDate()}</span>${(byDay[k]||[]).map(chip).join('')}</div>`;
+      h+=`<div class="day${d.getMonth()!==mo?' out':''}${k===today?' tod':''}" data-drop="day:${k}"><span class="d">${d.getDate()}</span>${(byDay[k]||[]).map(x=>chip(x,1)).join('')}</div>`;
     }
     h+='</div>';
   }else{
     h='<div class="rows">';
     for(let i=1;i<=dim;i++){
       const d=new Date(y,mo,i),k=ymd(d),w=d.getDay();
-      h+=`<div class="row${k===today?' tod':''}${w===0||w===6?' we':''}" data-drop="day:${k}" id="r-${k}"><div class="l">${DS[w]}<b>${i}</b></div><div class="cs">${(byDay[k]||[]).map(chip).join('')}</div></div>`;
+      h+=`<div class="row${k===today?' tod':''}${w===0||w===6?' we':''}" data-drop="day:${k}" id="r-${k}"><div class="l">${DS[w]}<b>${i}</b></div><div class="cs">${(byDay[k]||[]).map(x=>chip(x,1)).join('')}</div></div>`;
     }
     h+='</div>';
   }
@@ -417,7 +446,8 @@ function renderCal(){
   const tr=byStage('aprovada').filter(ok);
   $('#nT').textContent=tr.length||'';
   $('#trayList').innerHTML=tr.map(chip).join('')||'<div class="empty" style="padding:8px">Nenhuma ideia aprovada esperando data. Aprove ideias no funil.</div>';
-  $('#legend').innerHTML=PIL.map(([n,c])=>`<span style="--c:${c}"><i></i>${n}</span>`).join('')+'<span>RE Reels · CA Carrossel · ES Estático · ST Stories</span>';
+  {const a=all().filter(it=>stageOf(it)==='agendada'),L=a.filter(x=>alertOf(x)==='late').length,Y=a.filter(x=>alertOf(x)==='soon').length;$('#alerts').innerHTML=(L?`<span class="r"><b>${L}</b> atrasado${L>1?'s':''}</span>`:'')+(Y?`<span class="y"><b>${Y}</b> para programar</span>`:'')}
+  $('#legend').innerHTML=PIL.map(([n,c])=>`<span style="--c:${c}"><i></i>${n}</span>`).join('')+'<span>RE Reels · CA Carrossel · ES Estático · ST Stories</span><span><i style="--c:var(--late);border:1px solid var(--red)"></i>Passou do dia sem postar</span><span><i style="--c:var(--soon);border:1px solid var(--amber)"></i>Faltam até 2 dias e não está programado</span>';
 }
 /* ---------- abas ---------- */
 function setTab(t,push=true){
@@ -471,6 +501,8 @@ document.addEventListener('click',e=>{
   if(sg){const p=sg.parentElement.id;if(p==='capCanal'){S.capCanal=sg.dataset.v;$$('#capCanal button').forEach(b=>b.setAttribute('aria-pressed',b===sg))}else if(p==='vSeg'){S.view=sg.dataset.v;renderCal()}else if(p==='cSeg'){S.canal=sg.dataset.v;renderCal()}return}
   const fb=e.target.closest('#funnel button');
   if(fb){const s=fb.dataset.stage;if(s==='agendada')return setTab('calendario');S.stage=s;render();if(mq.matches)$('#board').scrollIntoView({behavior:'smooth',block:'start'});else $(`[data-col=${s}]`).classList.add('flash'),setTimeout(()=>$(`[data-col=${s}]`)?.classList.remove('flash'),1400);return}
+  const sb=e.target.closest('[data-st]');
+  if(sb){const id=sb.closest('[data-id]').dataset.id,v=sb.dataset.st;if(stOf(items.get(id))!==v)save(id,{status:v},'Marcado como '+ST.find(x=>x[0]===v)[1]);return}
   const ac=e.target.closest('[data-act]');
   if(ac){const id=ac.closest('[data-id]').dataset.id,a=ac.dataset.act,it=items.get(id);
     if(a.startsWith('to:'))move(id,a.slice(3));
